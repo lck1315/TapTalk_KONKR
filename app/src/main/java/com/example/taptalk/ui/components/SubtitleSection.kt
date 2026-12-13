@@ -472,7 +472,8 @@ fun WordChip(
 fun BottomKeyVocabularyStrip(
     currentSubtitle: SubtitleItem?,
     onWordClick: (String, SubtitleItem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isTwoRowMode: Boolean = false
 ) {
     val keywordCountLimit by com.example.taptalk.data.AppSettingsManager.keywordCount.collectAsState()
 
@@ -490,8 +491,16 @@ fun BottomKeyVocabularyStrip(
         keyWords.sumOf { it.word.length + it.meaning.length }
     }
     val bottomScale = fontScale.coerceIn(0.85f, 1.15f)
-    val wordFontSize = ((if (wordCount > 6 || totalCharLen > 48) 12.0f else if (wordCount > 3 || totalCharLen > 28) 13.0f else 14.5f) * bottomScale).sp
-    val meaningFontSize = ((if (wordCount > 6 || totalCharLen > 48) 11.5f else if (wordCount > 3 || totalCharLen > 28) 12.5f else 14.0f) * bottomScale).sp
+    val wordFontSize = if (isTwoRowMode) {
+        ((if (wordCount > 10 || totalCharLen > 80) 12.5f else 13.5f) * bottomScale).sp
+    } else {
+        ((if (wordCount > 6 || totalCharLen > 48) 12.0f else if (wordCount > 3 || totalCharLen > 28) 13.0f else 14.5f) * bottomScale).sp
+    }
+    val meaningFontSize = if (isTwoRowMode) {
+        ((if (wordCount > 10 || totalCharLen > 80) 12.0f else 13.0f) * bottomScale).sp
+    } else {
+        ((if (wordCount > 6 || totalCharLen > 48) 11.5f else if (wordCount > 3 || totalCharLen > 28) 12.5f else 14.0f) * bottomScale).sp
+    }
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -520,62 +529,76 @@ fun BottomKeyVocabularyStrip(
             )
         }
 
-        // 화면 전체 기준 정중앙 정렬된 핵심/전체 영단어 뜻 목록 (단어가 많을 경우 가로 스크롤 지원)
+        // 화면 전체 기준 정중앙 정렬된 핵심/전체 영단어 뜻 목록 (Pocket Block 4:3에서는 2줄, 그 외 1줄 가로 스크롤)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 38.dp),
+                .padding(horizontal = 38.dp, vertical = if (isTwoRowMode) 3.dp else 0.dp),
             contentAlignment = Alignment.Center
         ) {
             if (currentSubtitle != null && keyWords.isNotEmpty()) {
-                val scrollState = rememberScrollState()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(scrollState),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-                ) {
-                    keyWords.forEachIndexed { index, item ->
-                        if (index > 0) {
-                            Text(
-                                text = "｜",
-                                fontSize = 11.0.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = Color.White.copy(alpha = 0.28f)
-                            )
+                if (isTwoRowMode) {
+                    val (firstRowWords, secondRowWords) = remember(keyWords) {
+                        if (keyWords.size <= 1) {
+                            Pair(keyWords, emptyList())
+                        } else {
+                            val totalWeight = keyWords.sumOf { it.word.length + it.meaning.length + 3 }
+                            val halfWeight = totalWeight / 2
+                            var acc = 0
+                            var splitIdx = 1
+                            for (i in 0 until keyWords.size - 1) {
+                                acc += keyWords[i].word.length + keyWords[i].meaning.length + 3
+                                splitIdx = i + 1
+                                if (acc >= halfWeight) break
+                            }
+                            Pair(keyWords.take(splitIdx), keyWords.drop(splitIdx))
                         }
+                    }
 
-                        Row(
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceEvenly,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        VocabWordRow(
+                            words = firstRowWords,
+                            currentSubtitle = currentSubtitle,
+                            wordFontSize = wordFontSize,
+                            meaningFontSize = meaningFontSize,
+                            onWordClick = onWordClick,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) {
-                                    onWordClick(item.word, currentSubtitle)
-                                },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.5.dp)
-                        ) {
-                            Text(
-                                text = item.word,
-                                fontSize = wordFontSize,
-                                lineHeight = wordFontSize,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.tertiary,
-                                maxLines = 1
+                                .fillMaxWidth()
+                                .weight(1f)
+                        )
+                        if (secondRowWords.isNotEmpty()) {
+                            HorizontalDivider(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.92f)
+                                    .padding(vertical = 1.dp),
+                                thickness = 0.5.dp,
+                                color = Color.White.copy(alpha = 0.12f)
                             )
-                            Text(
-                                text = item.meaning,
-                                fontSize = meaningFontSize,
-                                lineHeight = meaningFontSize,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White.copy(alpha = 0.95f),
-                                maxLines = 1
+                            VocabWordRow(
+                                words = secondRowWords,
+                                currentSubtitle = currentSubtitle,
+                                wordFontSize = wordFontSize,
+                                meaningFontSize = meaningFontSize,
+                                onWordClick = onWordClick,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
                             )
                         }
                     }
+                } else {
+                    VocabWordRow(
+                        words = keyWords,
+                        currentSubtitle = currentSubtitle,
+                        wordFontSize = wordFontSize,
+                        meaningFontSize = meaningFontSize,
+                        onWordClick = onWordClick,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             } else if (keywordCountLimit == 0) {
                 Text(
@@ -606,6 +629,71 @@ fun BottomKeyVocabularyStrip(
                 fontWeight = FontWeight.Black,
                 color = Color(0xFFFFD54F)
             )
+        }
+    }
+}
+
+@Composable
+private fun VocabWordRow(
+    words: List<com.example.taptalk.model.WordDetail>,
+    currentSubtitle: SubtitleItem,
+    wordFontSize: TextUnit,
+    meaningFontSize: TextUnit,
+    onWordClick: (String, SubtitleItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(scrollState),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+        ) {
+            words.forEachIndexed { index, item ->
+                if (index > 0) {
+                    Text(
+                        text = "｜",
+                        fontSize = 11.0.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Color.White.copy(alpha = 0.28f)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            onWordClick(item.word, currentSubtitle)
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.5.dp)
+                ) {
+                    Text(
+                        text = item.word,
+                        fontSize = wordFontSize,
+                        lineHeight = wordFontSize,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = item.meaning,
+                        fontSize = meaningFontSize,
+                        lineHeight = meaningFontSize,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.95f),
+                        maxLines = 1
+                    )
+                }
+            }
         }
     }
 }

@@ -71,7 +71,8 @@ fun VideoPlayerView(
     onSeekTo: (Long) -> Unit,
     modifier: Modifier = Modifier,
     isControlsVisible: Boolean? = null,
-    onControlsVisibilityChange: ((Boolean) -> Unit)? = null
+    onControlsVisibilityChange: ((Boolean) -> Unit)? = null,
+    preserveAspectRatio: Boolean = false
 ) {
     val context = LocalContext.current
     var internalShowControls by remember { mutableStateOf(false) }
@@ -210,6 +211,8 @@ fun VideoPlayerView(
                     subtitleView?.visibility = android.view.View.GONE
                     resizeMode = if (isZoomCropMode) {
                         AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    } else if (preserveAspectRatio) {
+                        AspectRatioFrameLayout.RESIZE_MODE_FIT
                     } else {
                         AspectRatioFrameLayout.RESIZE_MODE_FILL
                     }
@@ -223,6 +226,8 @@ fun VideoPlayerView(
                 playerView.player = player
                 playerView.resizeMode = if (isZoomCropMode) {
                     AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                } else if (preserveAspectRatio) {
+                    AspectRatioFrameLayout.RESIZE_MODE_FIT
                 } else {
                     AspectRatioFrameLayout.RESIZE_MODE_FILL
                 }

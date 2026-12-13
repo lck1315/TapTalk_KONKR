@@ -1287,17 +1287,21 @@ fun PlayerScreen(
         }
     }
 
+    val isPocketBlockMode = remember(context) {
+        com.example.taptalk.data.DeviceProfile.usePocketBlockLayout(context)
+    }
+
     @Composable
     fun RenderMainContent() {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             if (selectedTabIndex == 0) {
-                // 상단 헤더 바 (상하 여유 공간을 넉넉히 확보한 38dp 높이)
+                // 상단 헤더 바 (Pocket Block 4:3에서는 36dp로 슬림화하여 하단 2줄 단어장 공간 최대 확보)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(38.dp),
+                        .height(if (isPocketBlockMode) 36.dp else 38.dp),
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 2.dp
                 ) {
@@ -1354,7 +1358,11 @@ fun PlayerScreen(
                                     modifier = Modifier.width(340.dp)
                                 ) {
                                     Text(
-                                        text = "🎮 KONKR Advance 4:3 미디어 & 설정 메뉴",
+                                        text = if (isPocketBlockMode) {
+                                            "🎮 KONKR Pocket Block (4:3 · Android ${com.example.taptalk.data.DeviceProfile.androidVersionRelease})"
+                                        } else {
+                                            "🎮 KONKR Advance 미디어 & 설정 메뉴 (Android ${com.example.taptalk.data.DeviceProfile.androidVersionRelease})"
+                                        },
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
@@ -1803,11 +1811,19 @@ fun PlayerScreen(
                         }
 
                         // 1. 중앙 16:9 비디오 플레이어 & 본 자막(영어 단어 칩 + 한글 번역) 영역
+                        // KONKR Pocket Block (4:3 화면)에서는 정확한 16:9 비율로 비디오 디스플레이를 고정하고 남은 하단 공간에 2줄 단어장을 배치
                         Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .background(Color.Black)
+                            modifier = if (isPocketBlockMode) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(16f / 9f)
+                                    .background(Color.Black)
+                            } else {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .background(Color.Black)
+                            }
                         ) {
                             VideoPlayerView(
                                 player = player,
@@ -1829,6 +1845,7 @@ fun PlayerScreen(
                                 },
                                 isControlsVisible = isVideoControlsVisible,
                                 onControlsVisibilityChange = { isVideoControlsVisible = it },
+                                preserveAspectRatio = isPocketBlockMode,
                                 modifier = Modifier.fillMaxSize()
                             )
 
@@ -1935,17 +1952,25 @@ fun PlayerScreen(
                             }
                         }
 
-                        // 3. 하단 고정 높이(34dp) 단어 영역: 좌측 어플 심볼 포인트 + 핵심 영단어 뜻 (잘림 방지)
+                        // 3. 하단 단어 영역: Pocket Block (4:3)에서는 16:9 영상 아래 남은 공간을 2줄 단어장으로 활용, 그 외 34dp 1줄
                         Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(34.dp)
-                                .background(Color(0xFF262A33)),
+                            modifier = if (isPocketBlockMode) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .background(Color(0xFF262A33))
+                            } else {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(34.dp)
+                                    .background(Color(0xFF262A33))
+                            },
                             contentAlignment = Alignment.Center
                         ) {
                             BottomKeyVocabularyStrip(
                                 currentSubtitle = currentSubtitle,
-                                onWordClick = openWordDetail
+                                onWordClick = openWordDetail,
+                                isTwoRowMode = isPocketBlockMode
                             )
                         }
                     }
