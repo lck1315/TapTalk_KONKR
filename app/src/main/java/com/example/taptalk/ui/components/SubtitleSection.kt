@@ -529,57 +529,77 @@ fun BottomKeyVocabularyStrip(
             )
         }
 
-        // 화면 전체 기준 정중앙 정렬된 핵심/전체 영단어 뜻 목록 (Pocket Block 4:3에서는 2줄, 그 외 1줄 가로 스크롤)
-        Box(
+        // 화면 전체 기준 정중앙 정렬된 핵심/전체 영단어 뜻 목록
+        // (Pocket Block 4:3: 1줄에 다 들어가면 상하 정중앙 1줄 표시, 1줄을 넘어갈 때만 자동으로 2줄 분배)
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 38.dp, vertical = if (isTwoRowMode) 3.dp else 0.dp),
             contentAlignment = Alignment.Center
         ) {
+            val availableWidthDp = maxWidth.value
+
             if (currentSubtitle != null && keyWords.isNotEmpty()) {
                 if (isTwoRowMode) {
-                    val (firstRowWords, secondRowWords) = remember(keyWords) {
-                        if (keyWords.size <= 1) {
-                            Pair(keyWords, emptyList())
-                        } else {
-                            val totalWeight = keyWords.sumOf { it.word.length + it.meaning.length + 3 }
-                            val halfWeight = totalWeight / 2
-                            var acc = 0
+                    val oneLineWordSp = (14.5f * bottomScale)
+                    val oneLineMeaningSp = (14.0f * bottomScale)
+
+                    fun estimateItemWidthDp(
+                        item: com.example.taptalk.model.WordDetail,
+                        wSp: Float,
+                        mSp: Float
+                    ): Float {
+                        val wordW = item.word.length * (wSp * 0.62f)
+                        var meaningW = 0f
+                        item.meaning.forEach { ch ->
+                            meaningW += if (ch in '\uAC00'..'\uD7A3') mSp * 1.02f else mSp * 0.55f
+                        }
+                        return wordW + 3.5f + meaningW
+                    }
+
+                    val itemWidthsOneLine = remember(keyWords, oneLineWordSp, oneLineMeaningSp) {
+                        keyWords.map { estimateItemWidthDp(it, oneLineWordSp, oneLineMeaningSp) }
+                    }
+                    val totalOneLineWidthDp = remember(itemWidthsOneLine) {
+                        if (itemWidthsOneLine.isEmpty()) 0f
+                        else itemWidthsOneLine.sum() + (itemWidthsOneLine.size - 1) * 27f
+                    }
+
+                    val needsTwoRows = keyWords.size > 1 && totalOneLineWidthDp > (availableWidthDp * 0.94f)
+
+                    if (!needsTwoRows) {
+                        // 1줄로 충분히 들어가는 경우: 상하 정중앙에 1줄로 깔끔하게 표시
+                        VocabWordRow(
+                            words = keyWords,
+                            currentSubtitle = currentSubtitle,
+                            wordFontSize = oneLineWordSp.sp,
+                            meaningFontSize = oneLineMeaningSp.sp,
+                            onWordClick = onWordClick,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        // 1줄을 넘어갈 때만 윗줄/아랫줄 2줄로 균형 있게 자동 분배
+                        val (firstRowWords, secondRowWords) = remember(keyWords, wordFontSize, meaningFontSize) {
+                            val widths = keyWords.map { estimateItemWidthDp(it, wordFontSize.value, meaningFontSize.value) }
+                            val totalW = widths.sum() + (widths.size - 1) * 27f
+                            val halfW = totalW / 2f
+                            var acc = 0f
                             var splitIdx = 1
                             for (i in 0 until keyWords.size - 1) {
-                                acc += keyWords[i].word.length + keyWords[i].meaning.length + 3
+                                acc += widths[i] + if (i > 0) 27f else 0f
                                 splitIdx = i + 1
-                                if (acc >= halfWeight) break
+                                if (acc >= halfW) break
                             }
                             Pair(keyWords.take(splitIdx), keyWords.drop(splitIdx))
                         }
-                    }
 
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.SpaceEvenly,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        VocabWordRow(
-                            words = firstRowWords,
-                            currentSubtitle = currentSubtitle,
-                            wordFontSize = wordFontSize,
-                            meaningFontSize = meaningFontSize,
-                            onWordClick = onWordClick,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        )
-                        if (secondRowWords.isNotEmpty()) {
-                            HorizontalDivider(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.92f)
-                                    .padding(vertical = 1.dp),
-                                thickness = 0.5.dp,
-                                color = Color.White.copy(alpha = 0.12f)
-                            )
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.SpaceEvenly,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             VocabWordRow(
-                                words = secondRowWords,
+                                words = firstRowWords,
                                 currentSubtitle = currentSubtitle,
                                 wordFontSize = wordFontSize,
                                 meaningFontSize = meaningFontSize,
@@ -588,6 +608,25 @@ fun BottomKeyVocabularyStrip(
                                     .fillMaxWidth()
                                     .weight(1f)
                             )
+                            if (secondRowWords.isNotEmpty()) {
+                                HorizontalDivider(
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.92f)
+                                        .padding(vertical = 1.dp),
+                                    thickness = 0.5.dp,
+                                    color = Color.White.copy(alpha = 0.12f)
+                                )
+                                VocabWordRow(
+                                    words = secondRowWords,
+                                    currentSubtitle = currentSubtitle,
+                                    wordFontSize = wordFontSize,
+                                    meaningFontSize = meaningFontSize,
+                                    onWordClick = onWordClick,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                )
+                            }
                         }
                     }
                 } else {
