@@ -154,10 +154,14 @@ fun SubtitleSection(
                                 }
                                 val (koreanFontSize, koreanLineHeight) = koreanFontSizePair
 
-                                val englishSlotHeight = (64f * fontScale.coerceIn(0.9f, 1.25f)).dp
-                                val koreanSlotHeight = (40f * fontScale.coerceIn(0.9f, 1.25f)).dp
+                                // 폰트 크기에 비례하여 한글 번역 2줄이 여유 있게 들어가는 고정 높이 계산 (문장 길이가 달라도 높이 불변 -> 울렁거림 완전 차단)
+                                val koreanSlotHeight = (koreanLineHeight.value * 2f + 10f).dp
+                                val englishLineEstimateDp = (englishFontSize.value * 1.15f + 8f)
+                                val englishSlotHeight = (englishLineEstimateDp * 2f).dp
 
-                                // [영역 1: 영어 문장 전용 고정 구역] 영상 하단 안쪽에 고정 배치되어 아래 빈 공간으로 내려가지 않음
+                                // [영역 1: 영어 문장 전용 구역]
+                                // 하단 기준선(Alignment.BottomCenter)을 한글 영역 바로 위에 고정하여
+                                // 영어 문장이 길어지더라도 아래(한글 영역)로 내려오지 않고 위로만 자연스럽게 확장됨
                                 Box(
                                     modifier = if (isOverlayMode) {
                                         Modifier
@@ -169,7 +173,7 @@ fun SubtitleSection(
                                             .fillMaxWidth()
                                             .wrapContentHeight()
                                     },
-                                    contentAlignment = Alignment.Center
+                                    contentAlignment = if (isOverlayMode) Alignment.BottomCenter else Alignment.Center
                                 ) {
                                     if (showEnglishText) {
                                         FlowRow(
@@ -214,15 +218,16 @@ fun SubtitleSection(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
 
-                                // [영역 2: 한글 번역 전용 고정 구역] 영상 하단 테두리 안쪽에 고정되어 아래 빈 공간을 침범하지 않음
+                                // [영역 2: 한글 번역 전용 완전 고정 구역]
+                                // 한글이 1줄이든 2줄이든 숨김 상태든 항상 동일한 높이(koreanSlotHeight)를 유지하여
+                                // 위쪽 영어 자막 위치가 문장마다 위아래로 울렁거리지 않게 완전 고정
                                 Box(
                                     modifier = if (isOverlayMode) {
                                         Modifier
                                             .fillMaxWidth()
-                                            .defaultMinSize(minHeight = koreanSlotHeight)
-                                            .wrapContentHeight()
+                                            .height(koreanSlotHeight)
                                     } else {
                                         Modifier
                                             .fillMaxWidth()
