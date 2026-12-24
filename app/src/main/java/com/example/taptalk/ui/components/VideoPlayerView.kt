@@ -131,11 +131,11 @@ fun VideoPlayerView(
         return String.format("%02d:%02d", minutes, seconds)
     }
 
-    val darkGlassBg = Color(0xFF141820).copy(alpha = 0.76f)
-    val subtleBorder = Color.White.copy(alpha = 0.24f)
-    val accentGold = Color(0xFFFFD54F)
-    val accentMint = Color(0xFF4BE0C8)
-    val volumeCyan = Color(0xFF29B6F6)
+    val darkGlassBg = Color(0xFF131316).copy(alpha = 0.84f)
+    val subtleBorder = Color.White.copy(alpha = 0.16f)
+    val accentGold = Color(0xFFF4F4F5)
+    val accentMint = Color(0xFFE4E4E7)
+    val volumeCyan = Color(0xFFF4F4F5)
 
     // 좌측(밝기) / 우측(볼륨) 상하 드래그 처리 Modifier 생성 헬퍼
     fun Modifier.verticalBrightnessVolumeSwipe(): Modifier = this.pointerInput(containerWidthPx, containerHeightPx) {
@@ -321,20 +321,21 @@ fun VideoPlayerView(
                             Icon(
                                 imageVector = if (player.volume == 0f) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                                 contentDescription = if (player.volume == 0f) "음소거 해제" else "음소거",
-                                tint = if (player.volume == 0f) Color(0xFFFF6B6B) else Color.White,
+                                tint = if (player.volume == 0f) Color(0xFFA1A1AA) else Color.White,
                                 modifier = Modifier.size(15.dp)
                             )
                         }
                     }
                 }
 
-                // [중앙 상·중단] 정지/재생 & 앞·뒤 버튼 + 심플한 슬림 위치 바 (하단 자막과 겹치지 않도록 배치)
+                // [상단 중앙] 정지/재생 & 앞·뒤 버튼 + 심플한 슬림 위치 바 (커진 영한 자막에 가려지지 않도록 위쪽으로 배치)
                 Column(
                     modifier = Modifier
-                        .align(BiasAlignment(0f, -0.22f))
+                        .align(Alignment.TopCenter)
+                        .padding(top = 40.dp)
                         .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // 1) [-5초 뒤로]   <--- 56dp 간격 --->   [재생/일시정지]   <--- 56dp 간격 --->   [+5초 앞으로]
                     Row(
@@ -370,7 +371,7 @@ fun VideoPlayerView(
                                 updateControls(willPause)
                             },
                             shape = CircleShape,
-                            color = Color(0xFF141820).copy(alpha = 0.88f),
+                            color = Color(0xFF131316).copy(alpha = 0.88f),
                             border = BorderStroke(1.5.dp, accentGold.copy(alpha = 0.85f)),
                             shadowElevation = 4.dp,
                             modifier = Modifier.size(54.dp)
@@ -465,17 +466,13 @@ fun VideoPlayerView(
                                         .background(Color.White.copy(alpha = 0.22f))
                                 )
 
-                                // 진행 트랙 (골드 -> 민트 그라데이션)
+                                // 진행 트랙 (단색 미니멀)
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth(progress)
                                         .height(3.5.dp)
                                         .clip(RoundedCornerShape(2.dp))
-                                        .background(
-                                            brush = Brush.horizontalGradient(
-                                                colors = listOf(accentGold, accentMint)
-                                            )
-                                        )
+                                        .background(accentGold)
                                 )
 
                                 // 원형 핸들 (Thumb)
@@ -536,7 +533,7 @@ fun VideoPlayerView(
 
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = Color(0xFF141820).copy(alpha = 0.88f),
+                color = Color(0xFF131316).copy(alpha = 0.88f),
                 border = BorderStroke(1.dp, badgeAccent.copy(alpha = 0.65f)),
                 shadowElevation = 4.dp,
                 modifier = Modifier.height(32.dp)
