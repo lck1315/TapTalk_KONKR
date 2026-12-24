@@ -17,59 +17,73 @@ enum class AppTheme(
     val badge: String,
     val accentColor: Color
 ) {
+    MONOCHROME_DARK(
+        title = "심플 모노크롬",
+        subtitle = "단색 기반의 깔끔한 미니멀 다크",
+        badge = "단색",
+        accentColor = MonoPrimary
+    ),
     VEGAS_GOLD(
         title = "라스베가스 골드",
         subtitle = "이전 영어 스터디 앱 계승 (3D 골드 & 딥 퍼플)",
-        badge = "🏆 골드",
+        badge = "골드",
         accentColor = VegasGold
     ),
     MINIMAL_SLATE(
         title = "모던 슬레이트 미니멀",
-        subtitle = "테슬라/애플 스타일 고대비 스카이블루",
-        badge = "💎 슬레이트",
+        subtitle = "고대비 슬레이트 & 스카이블루",
+        badge = "슬레이트",
         accentColor = MinimalSkyBlue
     ),
     CYBERPUNK(
         title = "사이버펑크 2077 HUD",
         subtitle = "휴대용 게임기 전용 네온 시안 & 핑크",
-        badge = "⚡️ 사이버",
+        badge = "사이버",
         accentColor = CyberCyan
     ),
     GLASSMORPHISM(
-        title = "애플 프로스트 글래스",
-        subtitle = "iOS 18 반투명 아크릴 바이올렛",
-        badge = "🪞 글래스",
+        title = "프로스트 글래스",
+        subtitle = "반투명 아크릴 바이올렛",
+        badge = "글래스",
         accentColor = GlassViolet
     ),
     NETFLIX_BLACK(
-        title = "시네마틱 넷플릭스",
+        title = "시네마틱 블랙",
         subtitle = "OLED 퓨어 블랙 & 시네마 레드",
-        badge = "🎬 시네마",
+        badge = "시네마",
         accentColor = CinemaRed
     )
 }
 
 object ThemeManager {
     private const val PREFS_NAME = "taptalk_theme_prefs"
-    private const val KEY_THEME = "selected_app_theme"
+    private const val KEY_THEME = "selected_app_theme_v2"
     private const val KEY_FONT_SCALE = "subtitle_font_scale"
+    private const val KEY_BOTTOM_WORD_FONT_SCALE = "bottom_word_font_scale"
 
-    // 기본 테마: 이전 영어단어 앱 계승 시안 (VEGAS_GOLD)
-    private val _currentTheme = MutableStateFlow(AppTheme.VEGAS_GOLD)
+    // 기본 테마: 심플 모노크롬 (단색 미니멀)
+    private val _currentTheme = MutableStateFlow(AppTheme.MONOCHROME_DARK)
     val currentTheme: StateFlow<AppTheme> = _currentTheme.asStateFlow()
 
-    // 자막 및 하단 단어 폰트 크기 배율 (0.80f ~ 1.35f, 기본 1.0f = 100%)
+    // 자막 폰트 크기 배율 (0.80f ~ 1.35f, 기본 1.0f = 100%)
     private val _fontScale = MutableStateFlow(1.0f)
     val fontScale: StateFlow<Float> = _fontScale.asStateFlow()
 
+    // 하단 단어장 폰트 크기 배율 (0.65f ~ 1.25f, 기본 1.0f = 100%)
+    private val _bottomWordFontScale = MutableStateFlow(1.0f)
+    val bottomWordFontScale: StateFlow<Float> = _bottomWordFontScale.asStateFlow()
+
     fun init(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val savedName = prefs.getString(KEY_THEME, AppTheme.VEGAS_GOLD.name)
-        val theme = runCatching { AppTheme.valueOf(savedName!!) }.getOrDefault(AppTheme.VEGAS_GOLD)
+        val savedName = prefs.getString(KEY_THEME, AppTheme.MONOCHROME_DARK.name)
+        val theme = runCatching { AppTheme.valueOf(savedName!!) }.getOrDefault(AppTheme.MONOCHROME_DARK)
         _currentTheme.value = theme
 
         val savedScale = prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.80f, 1.35f)
         _fontScale.value = savedScale
+
+        val savedBottomScale = prefs.getFloat(KEY_BOTTOM_WORD_FONT_SCALE, 1.0f).coerceIn(0.65f, 1.25f)
+        _bottomWordFontScale.value = savedBottomScale
     }
 
     fun setTheme(context: Context, theme: AppTheme) {
@@ -89,8 +103,40 @@ object ThemeManager {
             .apply()
     }
 
+    fun setBottomWordFontScale(context: Context, scale: Float) {
+        val clamped = scale.coerceIn(0.65f, 1.25f)
+        _bottomWordFontScale.value = clamped
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putFloat(KEY_BOTTOM_WORD_FONT_SCALE, clamped)
+            .apply()
+    }
+
     fun getColorScheme(theme: AppTheme): ColorScheme {
         return when (theme) {
+            AppTheme.MONOCHROME_DARK -> darkColorScheme(
+                primary = MonoPrimary,
+                onPrimary = MonoBackground,
+                primaryContainer = Color(0xFF27272E),
+                onPrimaryContainer = MonoPrimary,
+                secondary = MonoSecondary,
+                onSecondary = MonoBackground,
+                secondaryContainer = Color(0xFF222228),
+                onSecondaryContainer = MonoTertiary,
+                tertiary = MonoTertiary,
+                onTertiary = MonoBackground,
+                tertiaryContainer = Color(0xFF27272E),
+                onTertiaryContainer = MonoPrimary,
+                background = MonoBackground,
+                onBackground = MonoPrimary,
+                surface = MonoSurface,
+                onSurface = MonoPrimary,
+                surfaceVariant = MonoCard,
+                onSurfaceVariant = MonoSecondary,
+                outline = Color(0xFF71717A),
+                outlineVariant = MonoBorder
+            )
+
             AppTheme.VEGAS_GOLD -> darkColorScheme(
                 primary = VegasGold,
                 onPrimary = VegasDarkBackground,

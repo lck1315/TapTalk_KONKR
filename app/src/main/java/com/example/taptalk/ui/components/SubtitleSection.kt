@@ -482,14 +482,14 @@ fun BottomKeyVocabularyStrip(
         }
     }
 
-    val fontScale by ThemeManager.fontScale.collectAsState()
+    val bottomWordFontScale by ThemeManager.bottomWordFontScale.collectAsState()
     val wordCount = keyWords.size
     val totalCharLen = remember(keyWords) {
         keyWords.sumOf { it.word.length + it.meaning.length }
     }
-    val bottomScale = fontScale.coerceIn(0.90f, 1.15f)
-    val singleRowFallbackWordSp = ((if (wordCount > 6 || totalCharLen > 45) 14.0f else if (wordCount > 3 || totalCharLen > 26) 15.0f else 16.0f) * bottomScale).sp
-    val singleRowFallbackMeaningSp = ((if (wordCount > 6 || totalCharLen > 45) 13.0f else if (wordCount > 3 || totalCharLen > 26) 14.0f else 15.0f) * bottomScale).sp
+    val bottomScale = bottomWordFontScale.coerceIn(0.65f, 1.25f)
+    val singleRowFallbackWordSp = ((if (wordCount > 6 || totalCharLen > 45) 14.0f else if (wordCount > 3 || totalCharLen > 26) 15.0f else 16.0f) * bottomScale).coerceIn(10.0f, 22.0f).sp
+    val singleRowFallbackMeaningSp = ((if (wordCount > 6 || totalCharLen > 45) 13.0f else if (wordCount > 3 || totalCharLen > 26) 14.0f else 15.0f) * bottomScale).coerceIn(9.5f, 20.5f).sp
 
     val bgTopColor = MaterialTheme.colorScheme.surface
     val bgBottomColor = MaterialTheme.colorScheme.background
@@ -562,12 +562,14 @@ fun BottomKeyVocabularyStrip(
 
             if (currentSubtitle != null && keyWords.isNotEmpty()) {
                 if (isTwoRowMode) {
-                    // 2줄 영역 높이에 맞춰 잘리지 않는 최대 크기로 영단어/뜻 폰트 동적 극대화
+                    // 2줄 영역 높이와 사용자 설정(하단 단어 폰트 크기 65%~125%)을 반영하여 잘림 없이 정밀 조절
                     val rowHeightDp = ((availableHeightDp - 3f) / 2f).coerceAtLeast(24f)
-                    val twoRowWordSp = (((rowHeightDp - 5.5f) / 1.15f) * bottomScale).coerceIn(18.0f, 24.0f)
-                    val twoRowMeaningSp = (twoRowWordSp * 0.88f).coerceIn(16.0f, 21.5f)
-                    val oneLineWordSp = (twoRowWordSp + 1.5f).coerceIn(19.5f, 25.5f)
-                    val oneLineMeaningSp = (oneLineWordSp * 0.88f).coerceIn(17.5f, 22.5f)
+                    val maxFittingTwoRowSp = ((rowHeightDp - 4.5f) / 1.10f).coerceIn(18.0f, 25.0f)
+                    val baseTwoRowWordSp = ((rowHeightDp - 5.5f) / 1.15f).coerceIn(17.5f, 22.0f)
+                    val twoRowWordSp = (baseTwoRowWordSp * bottomScale).coerceIn(11.5f, maxFittingTwoRowSp)
+                    val twoRowMeaningSp = (twoRowWordSp * 0.88f).coerceIn(10.5f, maxFittingTwoRowSp * 0.90f)
+                    val oneLineWordSp = ((baseTwoRowWordSp + 1.5f) * bottomScale).coerceIn(12.5f, 28.0f)
+                    val oneLineMeaningSp = (oneLineWordSp * 0.88f).coerceIn(11.5f, 25.0f)
                     val chipHorizontalOverheadDp = 18f
                     val chipGapDp = 6f
 
