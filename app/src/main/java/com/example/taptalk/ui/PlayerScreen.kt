@@ -1297,56 +1297,56 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             if (selectedTabIndex == 0) {
-                // 상단 헤더 바 (Pocket Block 4:3에서는 36dp로 슬림화하여 하단 2줄 단어장 공간 최대 확보)
+                // 상단 헤더 바 (단색 미니멀 · 균일한 높이와 여백)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(if (isPocketBlockMode) 36.dp else 38.dp),
+                        .height(36.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 2.dp
+                    tonalElevation = 0.dp
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 8.dp),
+                            .padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // 좌측: 회화 플레이어 추천 영상 채널 및 기능 드롭다운 메뉴
+                        // 좌측: 현재 영상 타이틀 및 메뉴 드롭다운
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.weight(1f, fill = false)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Box {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                                     modifier = Modifier
+                                        .height(26.dp)
                                         .clip(RoundedCornerShape(6.dp))
                                         .clickable { showMenu = !showMenu }
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                        .padding(horizontal = 4.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.PlayCircle,
+                                        imageVector = Icons.Default.Menu,
                                         contentDescription = "동영상 및 기능 메뉴",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(15.dp)
                                     )
                                     Text(
                                         text = currentChannel.title,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.widthIn(max = 220.dp)
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(15.dp)
                                     )
                                 }
 
@@ -1465,7 +1465,7 @@ fun PlayerScreen(
                                                 Icon(
                                                     imageVector = Icons.Default.Bluetooth,
                                                     contentDescription = null,
-                                                    tint = Color(0xFF00E5FF),
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Column {
@@ -1634,148 +1634,110 @@ fun PlayerScreen(
                                 }
                             }
 
-                            // 원터치 영상 보관함 열기/닫기 퀵 버튼
+                        }
+
+                        // 우측: 균일한 높이(26dp) · 단색 미니멀 액션 컨트롤 그룹
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            // 채널 목록 아이콘 버튼
                             Surface(
                                 onClick = { showVideoSourceDialog = !showVideoSourceDialog },
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                                modifier = Modifier.height(24.dp)
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (showVideoSourceDialog) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(0.6.dp, if (showVideoSourceDialog) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.size(26.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier.padding(horizontal = 6.dp)
-                                ) {
+                                Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.VideoLibrary,
                                         contentDescription = "채널 선택",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Text(
-                                        text = "채널",
-                                        fontSize = 9.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                            }
-                        }
-
-                        // 우측: L2 버튼 안내, 상하/좌우 뷰모드, 밝기 조절, 볼륨 조절 & 단어장 전환 버튼
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            // 🎮 L2 버튼 기능 안내 정보 창 열기 버튼
-                            Surface(
-                                onClick = { showButtonGuideDialog = !showButtonGuideDialog },
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (showButtonGuideDialog) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
-                                modifier = Modifier.height(26.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier.padding(horizontal = 7.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Gamepad,
-                                        contentDescription = "L2 버튼 안내",
-                                        tint = if (showButtonGuideDialog) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Text(
-                                        text = "L2 키안내",
-                                        fontSize = 9.5.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = if (showButtonGuideDialog) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                        tint = if (showVideoSourceDialog) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(14.dp)
                                     )
                                 }
                             }
 
-                            // 🔲 4:3 화면 뷰 모드 전환 버튼 (상하 균형 ↕ / 좌우 분할 ↔)
+                            // 상하/좌우 뷰 모드 전환 아이콘 버튼
                             Surface(
                                 onClick = {
                                     isSideBySideMode = !isSideBySideMode
-                                    gamepadOsdMessage = if (isSideBySideMode) "좌우 듀얼 뷰 (4:3)" else "상하 균형 뷰 (4:3)"
+                                    gamepadOsdMessage = if (isSideBySideMode) "좌우 분할 뷰" else "상하 기본 뷰"
                                 },
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (isSideBySideMode) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.height(26.dp)
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (isSideBySideMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(0.6.dp, if (isSideBySideMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.size(26.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier.padding(horizontal = 7.dp)
-                                ) {
+                                Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = if (isSideBySideMode) Icons.Default.ViewSidebar else Icons.Default.ViewAgenda,
                                         contentDescription = "화면 분할 모드 전환",
-                                        tint = if (isSideBySideMode) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = if (isSideBySideMode) "좌우 뷰" else "상하 뷰",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSideBySideMode) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+                                        tint = if (isSideBySideMode) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(14.dp)
                                     )
                                 }
                             }
 
-                            // ☀️ 화면 밝기 조절 버튼 & 슬라이더
+                            // 화면 밝기 조절
                             BrightnessControl()
 
-                            // 🔊 미디어 볼륨 조절 버튼 & 슬라이더
+                            // 미디어 볼륨 조절
                             VolumeControl()
 
-                            // 단어장 / 영상 재생 토글 버튼
+                            // 단어장 전환 버튼
                             Surface(
                                 onClick = { selectedTabIndex = if (selectedTabIndex == 0) 1 else 0 },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(6.dp),
                                 color = if (selectedTabIndex == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(0.6.dp, if (selectedTabIndex == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier.height(26.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.padding(horizontal = 8.dp)
+                                    modifier = Modifier.padding(horizontal = 7.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (selectedTabIndex == 1) Icons.Default.PlayCircle else Icons.Default.MenuBook,
                                         contentDescription = "화면 전환",
-                                        tint = if (selectedTabIndex == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                                        tint = if (selectedTabIndex == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Text(
-                                        text = if (selectedTabIndex == 1) "영상 재생" else "단어장",
-                                        fontSize = 10.5.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        text = if (selectedTabIndex == 1) "영상" else "단어장",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Medium,
                                         color = if (selectedTabIndex == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
+                            // 컨트롤러 키 안내 아이콘 버튼 (L2 물리 버튼으로도 열기 가능)
+                            Surface(
+                                onClick = { showButtonGuideDialog = !showButtonGuideDialog },
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (showButtonGuideDialog) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(0.6.dp, if (showButtonGuideDialog) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.size(26.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Gamepad,
+                                        contentDescription = "키 안내 (L2)",
+                                        tint = if (showButtonGuideDialog) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(14.dp)
                                     )
                                 }
                             }
                         }
                     }
                 }
-                // 상단 메뉴와 16:9 영상 사이 구분선 (1번 스타일: 은은한 그라데이션 광선)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.5.dp)
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color(0xFF121418),
-                                    Color(0xFF287A72),
-                                    Color(0xFF4BE0C8),
-                                    Color(0xFF287A72),
-                                    Color(0xFF121418)
-                                )
-                            )
-                        )
+                // 상단 바 하단 단색 구분선
+                HorizontalDivider(
+                    thickness = 0.8.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
             }
 
@@ -1783,13 +1745,26 @@ fun PlayerScreen(
             if (selectedTabIndex == 0) {
                 // [탭 1] KONKR Advance 4:3 액정 최적화 플레이어 화면
                 if (!isSideBySideMode) {
-                    // [기본 모드: 상단 여유 있는 메뉴 + 중앙 16:9 영상(본 자막 포함) + 하단 34dp 고정 단어 영역(앱 심볼 + 핵심 단어 뜻)]
-                    Column(
+                    // [기본 모드: 상단 메뉴 + 상단 고정 16:9 영상(본 자막 포함) + 하단 남은 공간 전체 단어 영역]
+                    BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
                             .background(Color.Black)
                     ) {
+                        val minBottomVocabHeight = 44.dp
+                        val progressBarHeight = 2.dp
+                        val maxVideoHeight = (maxHeight - minBottomVocabHeight - progressBarHeight).coerceAtLeast(120.dp)
+                        val ideal16By9Height = maxWidth * (9f / 16f)
+                        val videoHeight = ideal16By9Height.coerceAtMost(maxVideoHeight)
+                        val remainingVocabHeight = (maxHeight - videoHeight - progressBarHeight).coerceAtLeast(minBottomVocabHeight)
+                        val useTwoRowVocab = remainingVocabHeight >= 56.dp
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black)
+                        ) {
                         val openWordDetail: (String, SubtitleItem) -> Unit = { cleanWord, subtitle ->
                             wasPlayingBeforePopup = player.isPlaying
                             if (pauseOnWordClick && player.isPlaying) {
@@ -1810,20 +1785,12 @@ fun PlayerScreen(
                             }
                         }
 
-                        // 1. 중앙 16:9 비디오 플레이어 & 본 자막(영어 단어 칩 + 한글 번역) 영역
-                        // KONKR Pocket Block (4:3 화면)에서는 정확한 16:9 비율로 비디오 디스플레이를 고정하고 남은 하단 공간에 2줄 단어장을 배치
+                        // 1. 상단 고정 16:9 비디오 플레이어 & 본 자막(영어 단어 칩 + 한글 번역) 영역
                         Box(
-                            modifier = if (isPocketBlockMode) {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(16f / 9f)
-                                    .background(Color.Black)
-                            } else {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .background(Color.Black)
-                            }
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(videoHeight)
+                                .background(Color.Black)
                         ) {
                             VideoPlayerView(
                                 player = player,
@@ -1845,7 +1812,7 @@ fun PlayerScreen(
                                 },
                                 isControlsVisible = isVideoControlsVisible,
                                 onControlsVisibilityChange = { isVideoControlsVisible = it },
-                                preserveAspectRatio = isPocketBlockMode,
+                                preserveAspectRatio = true,
                                 modifier = Modifier.fillMaxSize()
                             )
 
@@ -1923,55 +1890,32 @@ fun PlayerScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(2.dp)
-                                .background(Color(0xFF323741))
+                                .background(MaterialTheme.colorScheme.outlineVariant)
                         ) {
                             if (playbackProgress > 0f) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxHeight()
                                         .fillMaxWidth(playbackProgress)
-                                        .background(
-                                            brush = Brush.horizontalGradient(
-                                                colors = listOf(
-                                                    Color(0xFFFFB74D),
-                                                    Color(0xFFFFD54F),
-                                                    Color(0xFF4BE0C8)
-                                                )
-                                            )
-                                        )
-                                ) {
-                                    // 재생 위치 끝단 밝은 포인트
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.CenterEnd)
-                                            .width(4.dp)
-                                            .fillMaxHeight()
-                                            .background(Color(0xFFE0FFF9))
-                                    )
-                                }
+                                        .background(MaterialTheme.colorScheme.primary)
+                                )
                             }
                         }
 
-                        // 3. 하단 단어 영역: Pocket Block (4:3)에서는 16:9 영상 아래 남은 공간을 2줄 단어장으로 활용, 그 외 34dp 1줄
+                        // 3. 하단 단어 영역: 상단 16:9 영상 아래 남은 공간 전체를 단어장 영역으로 활용
                         Box(
-                            modifier = if (isPocketBlockMode) {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .background(Color(0xFF262A33))
-                            } else {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(34.dp)
-                                    .background(Color(0xFF262A33))
-                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .background(MaterialTheme.colorScheme.surface),
                             contentAlignment = Alignment.Center
                         ) {
                             BottomKeyVocabularyStrip(
                                 currentSubtitle = currentSubtitle,
                                 onWordClick = openWordDetail,
-                                isTwoRowMode = isPocketBlockMode
+                                isTwoRowMode = useTwoRowVocab
                             )
+                        }
                         }
                     }
                 } else {
@@ -2138,7 +2082,7 @@ fun PlayerScreen(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF06070B)),
+            .background(Color(0xFF0A0A0C)),
         contentAlignment = Alignment.Center
     ) {
         val hostRatio = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else (4f / 3f)
@@ -2315,21 +2259,21 @@ fun PlayerScreen(
         )
     }
 
-    // 6. RG Rotate 게임패드 실시간 OSD 플로팅 토스트 배너
+    // 6. RG Rotate 게임패드 실시간 OSD 플로팅 토스트 배너 (상단 바 바로 아래에 밀착 배치하여 정지/재생 버튼 가림 방지)
     if (gamepadOsdMessage != null) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f),
-            shape = RoundedCornerShape(20.dp),
-            tonalElevation = 8.dp,
+            shape = RoundedCornerShape(10.dp),
+            tonalElevation = 0.dp,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 54.dp)
+                .padding(top = 40.dp)
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Gamepad,
@@ -2468,9 +2412,9 @@ private fun GamepadButtonGuideDialog(
                 .fillMaxWidth(0.94f)
                 .wrapContentHeight()
                 .padding(vertical = 4.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(10.dp),
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 10.dp,
+            tonalElevation = 0.dp,
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
         ) {
             Column(
