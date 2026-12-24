@@ -155,7 +155,7 @@ fun SubtitleSection(
                                 val (koreanFontSize, koreanLineHeight) = koreanFontSizePair
 
                                 // 폰트 크기에 비례하여 한글 번역 2줄이 여유 있게 들어가는 고정 높이 계산 (문장 길이가 달라도 높이 불변 -> 울렁거림 완전 차단)
-                                val koreanSlotHeight = (koreanLineHeight.value * 2f + 10f).dp
+                                val koreanSlotHeight = (koreanLineHeight.value * 2f + 18f).dp
                                 val englishLineEstimateDp = (englishFontSize.value * 1.15f + 8f)
                                 val englishSlotHeight = (englishLineEstimateDp * 2f).dp
 
@@ -269,14 +269,18 @@ fun SubtitleSection(
                                                 }
                                                 Text(
                                                     text = currentSubtitle.translation,
-                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                                                    ),
                                                     fontSize = koreanFontSize,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = Color(0xFFE4E4E7),
                                                     lineHeight = koreanLineHeight,
+                                                    softWrap = true,
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
-                                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                                    modifier = Modifier.weight(1f, fill = false)
                                                 )
                                             }
                                         }
