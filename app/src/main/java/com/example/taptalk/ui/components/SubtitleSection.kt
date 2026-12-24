@@ -2,6 +2,7 @@ package com.example.taptalk.ui.components
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +16,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import com.example.taptalk.R
@@ -36,8 +38,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -195,22 +199,22 @@ fun SubtitleSection(
                                     } else {
                                         Surface(
                                             onClick = { onToggleEnglishText(true) },
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = Color(0xCC0D111C),
-                                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color(0xD9101013),
+                                            border = BorderStroke(0.6.dp, Color.White.copy(alpha = 0.16f))
                                         ) {
                                             Text(
-                                                text = "🙈 영어 자막 숨김 중 (Start 버튼 또는 터치하여 표시)",
-                                                fontSize = 11.5.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                text = "영어 자막 숨김 (Start 또는 터치)",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                color = Color(0xFFA1A1AA),
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                                             )
                                         }
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(1.dp))
+                                Spacer(modifier = Modifier.height(2.dp))
 
                                 // [영역 2: 한글 번역 전용 고정 구역] 영상 하단 테두리 안쪽에 고정되어 아래 빈 공간을 침범하지 않음
                                 Box(
@@ -228,9 +232,9 @@ fun SubtitleSection(
                                 ) {
                                     if (showTranslation && currentSubtitle.translation.isNotBlank()) {
                                         Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = Color(0xCC121726),
-                                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.50f)),
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color(0xD9101013),
+                                            border = BorderStroke(0.6.dp, Color.White.copy(alpha = 0.20f)),
                                             modifier = Modifier
                                                 .wrapContentWidth()
                                                 .padding(horizontal = 4.dp)
@@ -239,39 +243,31 @@ fun SubtitleSection(
                                             Row(
                                                 modifier = Modifier
                                                     .wrapContentWidth()
-                                                    .padding(horizontal = 10.dp, vertical = 2.dp),
+                                                    .padding(horizontal = 10.dp, vertical = 2.5.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.Center
                                             ) {
                                                 if (isSentenceRepeatActive) {
                                                     Surface(
-                                                        color = MaterialTheme.colorScheme.tertiary,
+                                                        color = MaterialTheme.colorScheme.primary,
                                                         shape = RoundedCornerShape(4.dp),
                                                         modifier = Modifier.padding(end = 5.dp)
                                                     ) {
                                                         Text(
-                                                            text = "🔁 반복",
+                                                            text = "반복",
                                                             fontSize = 9.5.sp,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            color = MaterialTheme.colorScheme.onTertiary,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = MaterialTheme.colorScheme.onPrimary,
                                                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                                         )
                                                     }
-                                                } else {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Translate,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(13.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.width(5.dp))
                                                 }
                                                 Text(
                                                     text = currentSubtitle.translation,
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontSize = koreanFontSize,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color(0xFFE4E4E7),
                                                     lineHeight = koreanLineHeight,
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
@@ -282,15 +278,15 @@ fun SubtitleSection(
                                     } else if (!showTranslation) {
                                         Surface(
                                             onClick = { onToggleTranslation(true) },
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = Color(0xCC0D111C),
-                                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color(0xD9101013),
+                                            border = BorderStroke(0.6.dp, Color.White.copy(alpha = 0.16f))
                                         ) {
                                             Text(
-                                                text = "💬 한글 해석 숨김 중 (Select 버튼 또는 터치하여 표시)",
-                                                fontSize = 11.5.sp,
+                                                text = "한글 해석 숨김 (Select 또는 터치)",
+                                                fontSize = 11.sp,
                                                 fontWeight = FontWeight.Medium,
-                                                color = MaterialTheme.colorScheme.outline,
+                                                color = Color(0xFFA1A1AA),
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                                             )
                                         }
@@ -422,19 +418,20 @@ fun WordChip(
 
     val chipBackgroundColor by animateColorAsState(
         targetValue = when {
-            isPressed -> MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-            isHovered -> MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-            isOverlayMode -> Color(0xCC0D111C)
-            else -> MaterialTheme.colorScheme.surface
+            isPressed -> Color.White.copy(alpha = 0.24f)
+            isHovered -> Color.White.copy(alpha = 0.14f)
+            isOverlayMode -> Color(0xD9101013)
+            else -> MaterialTheme.colorScheme.surfaceVariant
         },
         label = "chipBgAnim"
     )
 
     val chipBorderColor by animateColorAsState(
         targetValue = when {
-            isPressed -> MaterialTheme.colorScheme.primary
-            isHovered -> MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-            else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+            isPressed -> Color.White.copy(alpha = 0.70f)
+            isHovered -> Color.White.copy(alpha = 0.40f)
+            isOverlayMode -> Color.White.copy(alpha = 0.16f)
+            else -> MaterialTheme.colorScheme.outlineVariant
         },
         label = "chipBorderAnim"
     )
@@ -442,7 +439,7 @@ fun WordChip(
     Surface(
         shape = RoundedCornerShape(6.dp),
         color = chipBackgroundColor,
-        border = BorderStroke(0.8.dp, chipBorderColor),
+        border = BorderStroke(0.6.dp, chipBorderColor),
         modifier = modifier
             .padding(vertical = 0.5.dp)
             .clickable(
@@ -466,7 +463,7 @@ fun WordChip(
 }
 
 /**
- * 16:9 영상 아래 남는 하단 빈 공간 전용: 왼쪽에 현재 어플 심볼 포인트 배지를 두고 핵심 영단어 뜻을 잘림 없이 표시하는 바
+ * 16:9 영상 아래 하단 전용 핵심 영단어 바 (불필요한 좌우 장식을 제거하고 단어 가독성 및 공간 활용 최적화)
  */
 @Composable
 fun BottomKeyVocabularyStrip(
@@ -490,85 +487,111 @@ fun BottomKeyVocabularyStrip(
     val totalCharLen = remember(keyWords) {
         keyWords.sumOf { it.word.length + it.meaning.length }
     }
-    val bottomScale = fontScale.coerceIn(0.85f, 1.15f)
-    val wordFontSize = if (isTwoRowMode) {
-        ((if (wordCount > 10 || totalCharLen > 80) 12.5f else 13.5f) * bottomScale).sp
-    } else {
-        ((if (wordCount > 6 || totalCharLen > 48) 12.0f else if (wordCount > 3 || totalCharLen > 28) 13.0f else 14.5f) * bottomScale).sp
-    }
-    val meaningFontSize = if (isTwoRowMode) {
-        ((if (wordCount > 10 || totalCharLen > 80) 12.0f else 13.0f) * bottomScale).sp
-    } else {
-        ((if (wordCount > 6 || totalCharLen > 48) 11.5f else if (wordCount > 3 || totalCharLen > 28) 12.5f else 14.0f) * bottomScale).sp
-    }
+    val bottomScale = fontScale.coerceIn(0.90f, 1.15f)
+    val singleRowFallbackWordSp = ((if (wordCount > 6 || totalCharLen > 45) 14.0f else if (wordCount > 3 || totalCharLen > 26) 15.0f else 16.0f) * bottomScale).sp
+    val singleRowFallbackMeaningSp = ((if (wordCount > 6 || totalCharLen > 45) 13.0f else if (wordCount > 3 || totalCharLen > 26) 14.0f else 15.0f) * bottomScale).sp
+
+    val bgTopColor = MaterialTheme.colorScheme.surface
+    val bgBottomColor = MaterialTheme.colorScheme.background
+    val hasWords = currentSubtitle != null && keyWords.isNotEmpty()
+    val patternBaseColor = MaterialTheme.colorScheme.onSurface
+    val hatchColor = patternBaseColor.copy(alpha = if (hasWords) 0.085f else 0.14f)
+    val dotColor = patternBaseColor.copy(alpha = if (hasWords) 0.13f else 0.22f)
+    val edgeHighlightColor = patternBaseColor.copy(alpha = 0.08f)
 
     Box(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(bgTopColor, bgBottomColor))),
+        contentAlignment = Alignment.Center
     ) {
-        // 좌측 포인트: 현재 어플(TapTalk) 심볼 아이콘 (중앙 정렬에 영향을 주지 않고 왼쪽 끝에 독립 배치)
-        Box(
+        // 3번 스타일 배경: 미세 도트 그리드 + 45도 사선 해칭 텍스처 패턴
+        Canvas(
             modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 10.dp)
-                .size(22.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(6.dp)),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .clipToBounds()
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_background),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize()
-            )
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = "TapTalk 앱 심볼",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .scale(1.35f)
+            // 1. 45도 사선 텍스처 라인
+            val hatchStep = 10.dp.toPx()
+            val hatchStroke = 0.8.dp.toPx()
+            var startX = -size.height
+            while (startX < size.width + size.height) {
+                drawLine(
+                    color = hatchColor,
+                    start = Offset(startX, size.height),
+                    end = Offset(startX + size.height, 0f),
+                    strokeWidth = hatchStroke
+                )
+                startX += hatchStep
+            }
+
+            // 2. 미세 도트 그리드
+            val dotStep = 12.dp.toPx()
+            val dotRadius = 0.95.dp.toPx()
+            var y = dotStep / 2f
+            while (y < size.height) {
+                var x = dotStep / 2f
+                while (x < size.width) {
+                    drawCircle(
+                        color = dotColor,
+                        radius = dotRadius,
+                        center = Offset(x, y)
+                    )
+                    x += dotStep
+                }
+                y += dotStep
+            }
+
+            // 3. 상단 미세 인셋 구분 하이라이트
+            drawLine(
+                color = edgeHighlightColor,
+                start = Offset(0f, 0.5.dp.toPx()),
+                end = Offset(size.width, 0.5.dp.toPx()),
+                strokeWidth = 0.6.dp.toPx()
             )
         }
 
-        // 화면 전체 기준 정중앙 정렬된 핵심/전체 영단어 뜻 목록
-        // (Pocket Block 4:3: 1줄에 다 들어가면 상하 정중앙 1줄 표시, 1줄을 넘어갈 때만 자동으로 2줄 분배)
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 38.dp, vertical = if (isTwoRowMode) 3.dp else 0.dp),
+                .padding(horizontal = 8.dp, vertical = if (isTwoRowMode) 2.dp else 2.dp),
             contentAlignment = Alignment.Center
         ) {
             val availableWidthDp = maxWidth.value
+            val availableHeightDp = maxHeight.value
 
             if (currentSubtitle != null && keyWords.isNotEmpty()) {
                 if (isTwoRowMode) {
-                    val oneLineWordSp = (14.5f * bottomScale)
-                    val oneLineMeaningSp = (14.0f * bottomScale)
+                    // 2줄 영역 높이에 맞춰 잘리지 않는 최대 크기로 영단어/뜻 폰트 동적 극대화
+                    val rowHeightDp = ((availableHeightDp - 3f) / 2f).coerceAtLeast(24f)
+                    val twoRowWordSp = (((rowHeightDp - 5.5f) / 1.15f) * bottomScale).coerceIn(18.0f, 24.0f)
+                    val twoRowMeaningSp = (twoRowWordSp * 0.88f).coerceIn(16.0f, 21.5f)
+                    val oneLineWordSp = (twoRowWordSp + 1.5f).coerceIn(19.5f, 25.5f)
+                    val oneLineMeaningSp = (oneLineWordSp * 0.88f).coerceIn(17.5f, 22.5f)
+                    val chipHorizontalOverheadDp = 18f
+                    val chipGapDp = 6f
 
-                    fun estimateItemWidthDp(
-                        item: com.example.taptalk.model.WordDetail,
-                        wSp: Float,
-                        mSp: Float
-                    ): Float {
+                    fun estimateChipWidthDp(item: WordDetail, wSp: Float, mSp: Float): Float {
                         val wordW = item.word.length * (wSp * 0.62f)
                         var meaningW = 0f
                         item.meaning.forEach { ch ->
                             meaningW += if (ch in '\uAC00'..'\uD7A3') mSp * 1.02f else mSp * 0.55f
                         }
-                        return wordW + 3.5f + meaningW
+                        val cappedMeaningW = meaningW.coerceAtMost(170f)
+                        return wordW + cappedMeaningW + chipHorizontalOverheadDp
                     }
 
                     val itemWidthsOneLine = remember(keyWords, oneLineWordSp, oneLineMeaningSp) {
-                        keyWords.map { estimateItemWidthDp(it, oneLineWordSp, oneLineMeaningSp) }
+                        keyWords.map { estimateChipWidthDp(it, oneLineWordSp, oneLineMeaningSp) }
                     }
                     val totalOneLineWidthDp = remember(itemWidthsOneLine) {
                         if (itemWidthsOneLine.isEmpty()) 0f
-                        else itemWidthsOneLine.sum() + (itemWidthsOneLine.size - 1) * 27f
+                        else itemWidthsOneLine.sum() + (itemWidthsOneLine.size - 1) * chipGapDp
                     }
 
-                    val needsTwoRows = keyWords.size > 1 && totalOneLineWidthDp > (availableWidthDp * 0.94f)
+                    val needsTwoRows = keyWords.size > 1 && totalOneLineWidthDp > (availableWidthDp * 0.96f)
 
                     if (!needsTwoRows) {
-                        // 1줄로 충분히 들어가는 경우: 상하 정중앙에 1줄로 깔끔하게 표시
                         VocabWordRow(
                             words = keyWords,
                             currentSubtitle = currentSubtitle,
@@ -578,15 +601,14 @@ fun BottomKeyVocabularyStrip(
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
-                        // 1줄을 넘어갈 때만 윗줄/아랫줄 2줄로 균형 있게 자동 분배
-                        val (firstRowWords, secondRowWords) = remember(keyWords, wordFontSize, meaningFontSize) {
-                            val widths = keyWords.map { estimateItemWidthDp(it, wordFontSize.value, meaningFontSize.value) }
-                            val totalW = widths.sum() + (widths.size - 1) * 27f
+                        val (firstRowWords, secondRowWords) = remember(keyWords, twoRowWordSp, twoRowMeaningSp) {
+                            val widths = keyWords.map { estimateChipWidthDp(it, twoRowWordSp, twoRowMeaningSp) }
+                            val totalW = widths.sum() + (widths.size - 1) * chipGapDp
                             val halfW = totalW / 2f
                             var acc = 0f
                             var splitIdx = 1
                             for (i in 0 until keyWords.size - 1) {
-                                acc += widths[i] + if (i > 0) 27f else 0f
+                                acc += widths[i] + if (i > 0) chipGapDp else 0f
                                 splitIdx = i + 1
                                 if (acc >= halfW) break
                             }
@@ -595,32 +617,25 @@ fun BottomKeyVocabularyStrip(
 
                         Column(
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.SpaceEvenly,
+                            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             VocabWordRow(
                                 words = firstRowWords,
                                 currentSubtitle = currentSubtitle,
-                                wordFontSize = wordFontSize,
-                                meaningFontSize = meaningFontSize,
+                                wordFontSize = twoRowWordSp.sp,
+                                meaningFontSize = twoRowMeaningSp.sp,
                                 onWordClick = onWordClick,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
                             )
                             if (secondRowWords.isNotEmpty()) {
-                                HorizontalDivider(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.92f)
-                                        .padding(vertical = 1.dp),
-                                    thickness = 0.5.dp,
-                                    color = Color.White.copy(alpha = 0.12f)
-                                )
                                 VocabWordRow(
                                     words = secondRowWords,
                                     currentSubtitle = currentSubtitle,
-                                    wordFontSize = wordFontSize,
-                                    meaningFontSize = meaningFontSize,
+                                    wordFontSize = twoRowWordSp.sp,
+                                    meaningFontSize = twoRowMeaningSp.sp,
                                     onWordClick = onWordClick,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -633,41 +648,13 @@ fun BottomKeyVocabularyStrip(
                     VocabWordRow(
                         words = keyWords,
                         currentSubtitle = currentSubtitle,
-                        wordFontSize = wordFontSize,
-                        meaningFontSize = meaningFontSize,
+                        wordFontSize = singleRowFallbackWordSp,
+                        meaningFontSize = singleRowFallbackMeaningSp,
                         onWordClick = onWordClick,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
-            } else if (keywordCountLimit == 0) {
-                Text(
-                    text = "핵심 단어 표시 OFF",
-                    fontSize = 11.sp,
-                    color = Color.White.copy(alpha = 0.35f),
-                    fontWeight = FontWeight.Medium
-                )
             }
-        }
-
-        // 우측 하단 포인트: 사용자 이니셜 "Ck" 시그니처 심볼 (왼쪽 22dp 앱 심볼과 동일한 정사각형 크기 & 꽉 차는 글자 크기)
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 10.dp)
-                .size(22.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xFF1A1E26))
-                .border(1.dp, Color(0xFFFFD54F).copy(alpha = 0.65f), RoundedCornerShape(6.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Ck",
-                fontSize = 13.5.sp,
-                lineHeight = 13.5.sp,
-                letterSpacing = (-0.5).sp,
-                fontWeight = FontWeight.Black,
-                color = Color(0xFFFFD54F)
-            )
         }
     }
 }
@@ -691,46 +678,45 @@ private fun VocabWordRow(
                 .fillMaxWidth()
                 .horizontalScroll(scrollState),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
         ) {
-            words.forEachIndexed { index, item ->
-                if (index > 0) {
-                    Text(
-                        text = "｜",
-                        fontSize = 11.0.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = Color.White.copy(alpha = 0.28f)
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            onWordClick(item.word, currentSubtitle)
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.5.dp)
+            words.forEach { item ->
+                Surface(
+                    onClick = { onWordClick(item.word, currentSubtitle) },
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Text(
-                        text = item.word,
-                        fontSize = wordFontSize,
-                        lineHeight = wordFontSize,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = item.meaning,
-                        fontSize = meaningFontSize,
-                        lineHeight = meaningFontSize,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.95f),
-                        maxLines = 1
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val compactTextStyle = LocalTextStyle.current.copy(
+                            platformStyle = PlatformTextStyle(includeFontPadding = false)
+                        )
+                        Text(
+                            text = item.word,
+                            fontSize = wordFontSize,
+                            lineHeight = wordFontSize * 1.05f,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = compactTextStyle,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Text(
+                            text = item.meaning,
+                            fontSize = meaningFontSize,
+                            lineHeight = meaningFontSize * 1.05f,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = compactTextStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 170.dp)
+                        )
+                    }
                 }
             }
         }
