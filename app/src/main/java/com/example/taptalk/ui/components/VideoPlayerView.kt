@@ -328,14 +328,14 @@ fun VideoPlayerView(
                     }
                 }
 
-                // [상단 중앙] 정지/재생 & 앞·뒤 버튼 + 심플한 슬림 위치 바 (커진 영한 자막에 가려지지 않도록 위쪽으로 배치)
+                // [상단 중앙] 정지/재생 & 앞·뒤 버튼 + 심플한 슬림 위치 바 (OSD 팝업과 하단 자막 사이 최적 위치에 균형 배치)
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = 40.dp)
+                        .padding(top = 44.dp)
                         .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     // 1) [-5초 뒤로]   <--- 56dp 간격 --->   [재생/일시정지]   <--- 56dp 간격 --->   [+5초 앞으로]
                     Row(
