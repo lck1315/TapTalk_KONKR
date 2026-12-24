@@ -501,28 +501,62 @@ fun BottomKeyVocabularyStrip(
     val singleRowFallbackMeaningSp = ((if (wordCount > 6 || totalCharLen > 45) 13.0f else if (wordCount > 3 || totalCharLen > 26) 14.0f else 15.0f) * bottomScale).coerceIn(9.5f, 20.5f).sp
 
     val bgTopColor = MaterialTheme.colorScheme.surface
+    val bgMidColor = MaterialTheme.colorScheme.surfaceVariant
     val bgBottomColor = MaterialTheme.colorScheme.background
+    val accentGlowColor = MaterialTheme.colorScheme.primary
+    val secondaryGlowColor = MaterialTheme.colorScheme.tertiary
     val hasWords = currentSubtitle != null && keyWords.isNotEmpty()
     val patternBaseColor = MaterialTheme.colorScheme.onSurface
-    val hatchColor = patternBaseColor.copy(alpha = if (hasWords) 0.085f else 0.14f)
-    val dotColor = patternBaseColor.copy(alpha = if (hasWords) 0.13f else 0.22f)
-    val edgeHighlightColor = patternBaseColor.copy(alpha = 0.08f)
+    val hatchColor = patternBaseColor.copy(alpha = if (hasWords) 0.135f else 0.19f)
+    val dotColor = patternBaseColor.copy(alpha = if (hasWords) 0.22f else 0.30f)
+    val bottomBevelColor = patternBaseColor.copy(alpha = 0.09f)
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(bgTopColor, bgBottomColor))),
+            .background(
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.0f to bgMidColor.copy(alpha = 0.96f),
+                        0.45f to bgTopColor,
+                        1.0f to bgBottomColor
+                    )
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
-        // 3번 스타일 배경: 미세 도트 그리드 + 45도 사선 해칭 텍스처 패턴
+        // 은은한 그라데이션 앰비언트 글로우 + 세련된 사선·도트 텍스처 패턴 배경
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
                 .clipToBounds()
         ) {
-            // 1. 45도 사선 텍스처 라인
-            val hatchStep = 10.dp.toPx()
-            val hatchStroke = 0.8.dp.toPx()
+            // 0. 좌·중앙·우 은은한 입체 앰비언트 라디얼 그라데이션 (단어 가독성을 해치지 않는 부드러운 깊이감)
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        accentGlowColor.copy(alpha = 0.16f),
+                        secondaryGlowColor.copy(alpha = 0.06f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.5f, size.height * 0.15f),
+                    radius = size.width * 0.62f
+                )
+            )
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colorStops = arrayOf(
+                        0.0f to Color.Black.copy(alpha = 0.22f),
+                        0.18f to Color.Transparent,
+                        0.82f to Color.Transparent,
+                        1.0f to Color.Black.copy(alpha = 0.22f)
+                    )
+                )
+            )
+
+            // 1. 45도 미세 사선 텍스처 라인
+            val hatchStep = 11.dp.toPx()
+            val hatchStroke = 0.85.dp.toPx()
             var startX = -size.height
             while (startX < size.width + size.height) {
                 drawLine(
@@ -534,9 +568,9 @@ fun BottomKeyVocabularyStrip(
                 startX += hatchStep
             }
 
-            // 2. 미세 도트 그리드
-            val dotStep = 12.dp.toPx()
-            val dotRadius = 0.95.dp.toPx()
+            // 2. 정밀 도트 매트릭스 패턴
+            val dotStep = 14.dp.toPx()
+            val dotRadius = 1.05.dp.toPx()
             var y = dotStep / 2f
             while (y < size.height) {
                 var x = dotStep / 2f
@@ -551,11 +585,23 @@ fun BottomKeyVocabularyStrip(
                 y += dotStep
             }
 
-            // 3. 상단 미세 인셋 구분 하이라이트
+            // 3. 상단 은은한 라이트 라인 하이라이트 & 하단 미세 베벨
             drawLine(
-                color = edgeHighlightColor,
-                start = Offset(0f, 0.5.dp.toPx()),
-                end = Offset(size.width, 0.5.dp.toPx()),
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        accentGlowColor.copy(alpha = 0.42f),
+                        Color.Transparent
+                    )
+                ),
+                start = Offset(0f, 0.75.dp.toPx()),
+                end = Offset(size.width, 0.75.dp.toPx()),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawLine(
+                color = bottomBevelColor,
+                start = Offset(0f, size.height - 0.5.dp.toPx()),
+                end = Offset(size.width, size.height - 0.5.dp.toPx()),
                 strokeWidth = 0.6.dp.toPx()
             )
         }
@@ -695,8 +741,8 @@ private fun VocabWordRow(
                 Surface(
                     onClick = { onWordClick(item.word, currentSubtitle) },
                     shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.80f),
+                    border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.5.dp),
